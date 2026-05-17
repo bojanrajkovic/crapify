@@ -93,6 +93,51 @@ fn palettecrush_adaptive_colors_round_trips() {
     assert_eq!(decode_dimensions(&output), (FIXTURE_W, FIXTURE_H));
 }
 
+fn run_xerox_smoke(extra_args: &[&str]) {
+    let dir = TempDir::new().expect("create tempdir");
+    let input = dir.path().join("in.png");
+    let output = dir.path().join("out.png");
+    make_fixture(&input);
+
+    let input_s = input.to_str().unwrap();
+    let output_s = output.to_str().unwrap();
+    let mut args = vec!["xerox"];
+    args.extend_from_slice(extra_args);
+    args.push(input_s);
+    args.push(output_s);
+
+    let status = run_crapify(&args);
+
+    assert!(status.success(), "crapify exited non-zero: {status:?}");
+    assert!(output.exists(), "output file was not created");
+    assert_eq!(decode_dimensions(&output), (FIXTURE_W, FIXTURE_H));
+}
+
+#[test]
+fn xerox_decent_copy_preset_round_trips() {
+    run_xerox_smoke(&["--preset", "decent-copy"]);
+}
+
+#[test]
+fn xerox_staff_meeting_handout_preset_round_trips() {
+    run_xerox_smoke(&["--preset", "staff-meeting-handout"]);
+}
+
+#[test]
+fn xerox_fax_with_end_of_chain_threshold_round_trips() {
+    run_xerox_smoke(&[
+        "--preset",
+        "from-a-fax-from-1994",
+        "--threshold-timing",
+        "end-of-chain",
+    ]);
+}
+
+#[test]
+fn xerox_from_a_fax_from_1994_preset_round_trips() {
+    run_xerox_smoke(&["--preset", "from-a-fax-from-1994"]);
+}
+
 #[test]
 fn format_override_writes_png_to_bin_extension() {
     let dir = TempDir::new().expect("create tempdir");

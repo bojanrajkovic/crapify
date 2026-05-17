@@ -17,7 +17,9 @@ Five preset doneness levels ship out of the box — `raw`, `pan-seared`, `chicke
 
 The second crapifier is `palettecrush`: snap every pixel to a tiny fixed palette (web-safe 16, GameBoy green, CGA, NES, C64, Atari 2600 — twelve catalogs ship in the box) with optional dithering, for the "saved-from-a-1997-GeoCities-page" look. Three named presets — `geocities` (16-color CSS palette + 8×8 Bayer crosshatch, the default), `gameboy-pocket` (4 swamp greens, no dither), `cga-eyestrain` (CGA cyan/magenta, no dither). Adaptive quantization via `--colors N` is the escape hatch when you want a custom-tuned palette.
 
-Other crapifiers are sketched (xerox-machine simulation, format-rotting through pointless conversions, aspect-ratio mangling), but v0.1.0 shipped `deep-fry` and `palettecrush` landed in the next release.
+The third crapifier is `xerox`: run the image through a photocopier a few times — per-pass blur, compounding contrast, toner-speckle noise, optional whole-image skew, optional paper-feed jitter, and an optional 1-bit threshold for the fax-machine look. Three named presets — `decent-copy` (1 pass, light), `staff-meeting-handout` (3 passes, jittery, the default), `from-a-fax-from-1994` (8 passes, binarized, tilted).
+
+Other crapifiers are sketched (format-rotting through pointless conversions, aspect-ratio mangling), but `deep-fry`, `palettecrush`, and now `xerox` ship today.
 
 ## Try it
 
@@ -43,8 +45,14 @@ crapify palettecrush --palette nes-54 --dither floyd-steinberg in.png out.png
 # Adaptive 4-color palette, no dither:
 crapify palettecrush --colors 4 --dither none in.png out.png
 
-# Pipeline: deep-fry first, then palettecrush:
-crapify deep-fry --preset chicken-fried + palettecrush --preset geocities in.png out.png
+# A photocopy of a photocopy (default = staff-meeting-handout):
+crapify xerox in.png out.png
+
+# Fax from 1994 — 8 passes, 1-bit, skewed:
+crapify xerox --preset from-a-fax-from-1994 in.png out.png
+
+# Pipeline: deep-fry first, then palettecrush, then xerox:
+crapify deep-fry --preset chicken-fried + palettecrush --preset geocities + xerox --preset decent-copy in.png out.png
 ```
 
 ## Doneness presets
@@ -66,6 +74,7 @@ Full per-knob docs with units and value ranges:
 crapify --help               # top-level: pipeline grammar + registered stages
 crapify deep-fry --help      # per-stage: every knob + the preset table
 crapify palettecrush --help  # palette catalog + dither options + preset bindings
+crapify xerox --help         # passes/blur/contrast/noise/skew/jitter/threshold + presets
 ```
 
 ## Pipeline grammar
