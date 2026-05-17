@@ -4,6 +4,8 @@ All notable changes to `crapify` are recorded here. Format follows [Keep a Chang
 
 ## v0.4.0
 
+_Released 2026-05-17._
+
 ### Added
 
 - **`webcam-1999`** — fourth crapifier. Simulates the 1999 USB-webcam look: nearest-neighbor downsample to a low internal resolution, recolor with a CCD-style saturation/tint pair, oversharpen the small buffer, then nearest-neighbor upsample back to the original dimensions so the sharpen halos blow up into block-scale stripes around the chunky pixel boundaries. Finishes with occasional replicate-previous-row scanline tears. Three presets: `quickcam-vc` (640×480, slight warm cast), `aim-buddy` (320×240, cool cyan cast — the default), `parents-bought-the-cheap-one` (160×120, washed colors, visible tears).
