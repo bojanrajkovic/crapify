@@ -2,6 +2,20 @@
 
 All notable changes to `crapify` are recorded here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Added
+
+- **`palettecrush`** — second crapifier. Snap every pixel to a tiny palette for the "saved-from-a-1997-GeoCities-page" look. Three named presets: `geocities` (16-color CSS palette + 8×8 Bayer crosshatch, the default), `gameboy-pocket` (4 swamp greens, no dither), `cga-eyestrain` (CGA cyan/magenta, no dither).
+- **Twelve built-in palettes** behind `--palette <slug>` — `web-safe-16`, `web-safe-216`, `vga-16`, `ega-16`, `cga0-lo`, `cga1-lo`, `cga1-hi`, `gameboy-pocket`, `mac-classic-16`, `nes-54`, `c64-16`, `atari2600`. `web-safe-16` (CSS-1 named colors) and `vga-16` (IRGB IBM palette) are intentionally distinct — about half their colors overlap; the rest don't.
+- **Adaptive quantization** via `--colors N` (2..=256) using NeuQuant — same algorithm `image` uses for GIF encoding. Mutually exclusive with `--palette`.
+- **Five dither options** behind `--dither <slug>` — `none`, `bayer-2`, `bayer-4`, `bayer-8`, `floyd-steinberg`. Each preset has a sensible default that `--dither` overrides.
+- **Determinism guarantee** — `palettecrush`'s entire pipeline is reproducible from inputs alone (NeuQuant has fixed initial state, Bayer is positional, Floyd-Steinberg is scan-order). No `--seed` debt accrues.
+
+### Performance
+
+- **5-bit RGB lookup table for nearest-color quantization** — palettes of 8+ colors build a 32 KB (5-bit-per-channel) RGB → palette-index table at construction time so the per-pixel hot path becomes one L1-resident array fetch instead of an O(palette_size) distance scan. Benched on a 44 MP nebula image: `web-safe-216` quantization drops from 5.56 s to 387 ms (14.4× faster), `atari2600` from 3.44 s to 327 ms (10.5×), `nes-54` from 1.58 s to 324 ms (4.9×). The same speedup applies under all dither modes. Bucket size of 8 sRGB units per channel introduces at most ~3.6 ΔE error in pathological cases (two palette entries colliding in one bucket, e.g., NES's two dark greens at `[0,73,0]` and `[0,79,0]`), well below the palette's own quantization noise.
+
 ## v0.1.0
 
 _Released 2026-05-17._

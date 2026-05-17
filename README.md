@@ -15,7 +15,9 @@ The flagship crapifier is `deep-fry`, which reproduces the mid-2010s "this meme 
 
 Five preset doneness levels ship out of the box — `raw`, `pan-seared`, `chicken-fried`, `deep-fried` (the default), `forwarded-by-your-dad` — each one bundling all seven knobs (quality, passes, saturation, contrast, brightness, sharpen-radius, noise) into a single named ramp. Pass `--preset <slug>` to pick one; pass individual knobs to override.
 
-Other crapifiers are sketched (xerox-machine simulation, format-rotting through pointless conversions, aspect-ratio mangling), but v0.1.0 ships `deep-fry` only.
+The second crapifier is `palettecrush`: snap every pixel to a tiny fixed palette (web-safe 16, GameBoy green, CGA, NES, C64, Atari 2600 — twelve catalogs ship in the box) with optional dithering, for the "saved-from-a-1997-GeoCities-page" look. Three named presets — `geocities` (16-color CSS palette + 8×8 Bayer crosshatch, the default), `gameboy-pocket` (4 swamp greens, no dither), `cga-eyestrain` (CGA cyan/magenta, no dither). Adaptive quantization via `--colors N` is the escape hatch when you want a custom-tuned palette.
+
+Other crapifiers are sketched (xerox-machine simulation, format-rotting through pointless conversions, aspect-ratio mangling), but v0.1.0 shipped `deep-fry` and `palettecrush` landed in the next release.
 
 ## Try it
 
@@ -31,6 +33,18 @@ crapify deep-fry --preset deep-fried --saturation 2.0 in.jpg out.png
 
 # Raw knobs, no preset:
 crapify deep-fry --quality 32 --passes 5 in.png out.png
+
+# Palette-quantize to the geocities preset (web-safe 16 + bayer-8):
+crapify palettecrush in.png out.png
+
+# Pick a different palette + dither:
+crapify palettecrush --palette nes-54 --dither floyd-steinberg in.png out.png
+
+# Adaptive 4-color palette, no dither:
+crapify palettecrush --colors 4 --dither none in.png out.png
+
+# Pipeline: deep-fry first, then palettecrush:
+crapify deep-fry --preset chicken-fried + palettecrush --preset geocities in.png out.png
 ```
 
 ## Doneness presets
@@ -49,8 +63,9 @@ PRESETS (via --preset <slug>):
 Full per-knob docs with units and value ranges:
 
 ```
-crapify --help            # top-level: pipeline grammar + registered stages
-crapify deep-fry --help   # per-stage: every knob + the preset table
+crapify --help               # top-level: pipeline grammar + registered stages
+crapify deep-fry --help      # per-stage: every knob + the preset table
+crapify palettecrush --help  # palette catalog + dither options + preset bindings
 ```
 
 ## Pipeline grammar
@@ -61,7 +76,7 @@ Stages are composed in a single command, separated by `+`. The last two position
 crapify <stage> [args] + <stage> [args] ... <input> <output>
 ```
 
-Each crapifier between `+`s gets its own argument parser, so flag names don't collide across stages. v0.1.0 only ships `deep-fry`, but the runner already handles multi-stage pipelines for when the next crapifier lands. Reproducible-randomness (a global `--seed`) is deferred to a later release; for now, `deep-fry`'s grain pattern is fresh per invocation.
+Each crapifier between `+`s gets its own argument parser, so flag names don't collide across stages. v0.1.0 shipped `deep-fry` alone; subsequent releases add more crapifiers (starting with `palettecrush`) that drop straight into the pipeline. Reproducible-randomness (a global `--seed`) is deferred to a later release; for now, `deep-fry`'s grain pattern is fresh per invocation. `palettecrush` is fully deterministic — same input + same flags = identical output every time, no seed needed.
 
 ## Install
 

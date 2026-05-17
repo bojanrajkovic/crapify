@@ -52,6 +52,48 @@ fn deep_fry_raw_preset_round_trips() {
 }
 
 #[test]
+fn palettecrush_geocities_preset_round_trips() {
+    let dir = TempDir::new().expect("create tempdir");
+    let input = dir.path().join("in.png");
+    let output = dir.path().join("out.png");
+    make_fixture(&input);
+
+    let status = run_crapify(&[
+        "palettecrush",
+        "--preset",
+        "geocities",
+        input.to_str().unwrap(),
+        output.to_str().unwrap(),
+    ]);
+
+    assert!(status.success(), "crapify exited non-zero: {status:?}");
+    assert!(output.exists(), "output file was not created");
+    assert_eq!(decode_dimensions(&output), (FIXTURE_W, FIXTURE_H));
+}
+
+#[test]
+fn palettecrush_adaptive_colors_round_trips() {
+    let dir = TempDir::new().expect("create tempdir");
+    let input = dir.path().join("in.png");
+    let output = dir.path().join("out.png");
+    make_fixture(&input);
+
+    let status = run_crapify(&[
+        "palettecrush",
+        "--colors",
+        "4",
+        "--dither",
+        "none",
+        input.to_str().unwrap(),
+        output.to_str().unwrap(),
+    ]);
+
+    assert!(status.success(), "crapify exited non-zero: {status:?}");
+    assert!(output.exists(), "output file was not created");
+    assert_eq!(decode_dimensions(&output), (FIXTURE_W, FIXTURE_H));
+}
+
+#[test]
 fn format_override_writes_png_to_bin_extension() {
     let dir = TempDir::new().expect("create tempdir");
     let input = dir.path().join("in.png");

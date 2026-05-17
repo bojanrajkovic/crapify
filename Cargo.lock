@@ -308,6 +308,7 @@ name = "crapify"
 version = "0.1.0"
 dependencies = [
  "clap",
+ "color_quant",
  "image",
  "imageproc",
  "inventory",
