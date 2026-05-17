@@ -7,6 +7,7 @@ All notable changes to `crapify` are recorded here. Format follows [Keep a Chang
 ### Changed
 
 - `deep-fry --noise` help text now states the unit (raw `0..=255` pixel stddev, not a `0..=1` fraction) and drops a stale reference to a `--seed` flag that doesn't actually exist.
+- `palettecrush --help` footer gained the override-and-default reminder (`Knobs override preset values when both are supplied: ...` + `With no flags, defaults resolve to the 'geocities' preset.`) that `deep-fry --help` already had — was ending abruptly after the DITHERS table.
 
 ## v0.2.0
 

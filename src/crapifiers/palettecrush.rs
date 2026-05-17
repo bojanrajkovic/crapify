@@ -788,6 +788,11 @@ fn build_help_footer() -> String {
         ));
     }
 
+    s.push_str(
+        "\nKnobs override preset values when both are supplied:\n  \
+         crapify palettecrush --preset geocities --dither floyd-steinberg in.png out.png\n\n\
+         With no flags, defaults resolve to the 'geocities' preset.",
+    );
     s
 }
 
