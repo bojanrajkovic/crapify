@@ -4,8 +4,6 @@ Deep-fry your images, and other crimes against pixels.
 
 `crapify` is the evil twin of [`mogrify`](https://imagemagick.org/script/mogrify.php). Same CLI ergonomics as ImageMagick's batch image-transform tool, opposite goal: take a perfectly fine image and make it look like total dogshit. The crapification is pluggable — each transform is a named **crapifier** you can stack, parameterize, and chain into a pipeline.
 
-> **Status:** pre-release. The `deep-fry` crapifier works end-to-end on `main`; `cargo install crapify` isn't wired yet — build from source for now (see [Install](#install)).
-
 ## What it does
 
 The flagship crapifier is `deep-fry`, which reproduces the mid-2010s "this meme has been forwarded so many times it's become a hot mess" aesthetic. The recipe:
@@ -35,6 +33,19 @@ crapify deep-fry --preset deep-fried --saturation 2.0 in.jpg out.png
 crapify deep-fry --quality 32 --passes 5 in.png out.png
 ```
 
+## Doneness presets
+
+`crapify deep-fry --help` ends with this preset table. Each row is a complete recipe — pick a doneness level and you get all seven knobs at once. Override individual knobs alongside `--preset` to mix-and-match.
+
+```
+PRESETS (via --preset <slug>):
+  raw                    "Raw"                    q=95, 1 pass.  Barely touched.
+  pan-seared             "Pan seared"             q=78, 1 pass.  Light crunch.
+  chicken-fried          "Chicken fried"          q=60, 2 passes. Visible JPEG mess.
+  deep-fried             "Deep fried"             q=50, 3 passes. The canonical look (also the default).
+  forwarded-by-your-dad  "Forwarded by your dad"  q=32, 5 passes. Maximum doneness.
+```
+
 Full per-knob docs with units and value ranges:
 
 ```
@@ -54,13 +65,13 @@ Each crapifier between `+`s gets its own argument parser, so flag names don't co
 
 ## Install
 
-Once v0.1.0 ships:
-
 ```
 cargo install crapify
 ```
 
-Until then, build from source:
+Or grab a pre-built binary from the [latest release](https://github.com/bojanrajkovic/crapify/releases/latest) (Linux x86_64, macOS Apple Silicon, Windows x86_64).
+
+Or build from source:
 
 ```
 git clone https://github.com/bojanrajkovic/crapify.git
