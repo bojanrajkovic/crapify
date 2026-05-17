@@ -4,6 +4,8 @@ All notable changes to `crapify` are recorded here. Format follows [Keep a Chang
 
 ## v0.3.0
 
+_Released 2026-05-17._
+
 ### Added
 
 - **`xerox`** — third crapifier. Simulates a photocopy of a photocopy of a photocopy: per-pass blur, compounding contrast, toner-speckle noise, optional skew, optional jitter, optional 1-bit threshold. Three presets: `decent-copy` (1 pass, light), `staff-meeting-handout` (3 passes, jittery — the default), `from-a-fax-from-1994` (8 passes, binarized, tilted).
