@@ -5,9 +5,6 @@ use image::DynamicImage;
 
 use crate::error::CrapifyError;
 
-// Implemented per-crapifier; first user lands in the deep-fry phase.
-// TODO: drop `#[allow(dead_code)]` once a crapifier implements this.
-#[allow(dead_code)]
 pub trait Crapifier {
     type Args: Args + FromArgMatches;
     fn run(&self, img: DynamicImage, args: &Self::Args) -> Result<DynamicImage, CrapifyError>;

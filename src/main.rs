@@ -1,6 +1,7 @@
 use clap::Parser;
 
 mod crapifier;
+mod crapifiers;
 mod error;
 mod io;
 mod pipeline;

@@ -1,6 +1,7 @@
+use std::collections::HashMap;
 use std::path::PathBuf;
 
-use clap::{Command, Parser};
+use clap::{Command, CommandFactory, Parser};
 
 use crate::crapifier::{registry, CrapifierEntry};
 use crate::error::CrapifyError;
@@ -13,7 +14,12 @@ use crate::io;
     about = "Deep-fry your images, and other crimes against pixels.",
     long_about = "Pipeline grammar:\n  \
                   crapify [globals] <stage> [args] + <stage> [args] ... <input> <output>\n\n\
-                  Global flags must appear before the first stage name."
+                  Global flags must appear before the first stage name.\n\n\
+                  Per-stage help: `crapify <stage> --help` (e.g. `crapify deep-fry --help`).",
+    // Clap's eager --help / -h would otherwise be processed before
+    // `trailing_var_arg` can absorb it, masking per-stage help like
+    // `crapify deep-fry --help`. We dispatch help manually in `dispatch_help`.
+    disable_help_flag = true,
 )]
 pub struct Cli {
     /// Output format override (e.g. `png`, `jpg`, `webp`). When omitted, the
@@ -51,6 +57,11 @@ pub fn split_pipeline(
 
 pub fn run(cli: Cli) -> Result<(), CrapifyError> {
     let registry = registry();
+
+    if cli.rest.iter().any(|s| s == "--help" || s == "-h") {
+        return dispatch_help(&cli.rest, &registry);
+    }
+
     let (chunks, input, output) = split_pipeline(cli.rest)?;
     let fmt = io::output_format(&output, cli.format.as_deref())?;
 
@@ -77,6 +88,35 @@ pub fn run(cli: Cli) -> Result<(), CrapifyError> {
     }
 
     io::encode_output(&img, &output, fmt)
+}
+
+// Find the stage chunk that actually asked for --help / -h and dispatch
+// through its clap Command — clap returns DisplayHelp, stage_clap_err calls
+// e.exit() to print and exit 0. If no recognized stage owns the help token
+// (e.g. bare `crapify --help`, `crapify --format png --help`), fall back to
+// top-level help.
+fn dispatch_help(
+    rest: &[String],
+    registry: &HashMap<&'static str, &'static CrapifierEntry>,
+) -> Result<(), CrapifyError> {
+    for chunk in rest.split(|s| s == "+") {
+        if chunk.is_empty() {
+            continue;
+        }
+        let Some(entry) = registry.get(chunk[0].as_str()) else {
+            continue;
+        };
+        if !chunk[1..].iter().any(|s| s == "--help" || s == "-h") {
+            continue;
+        }
+        let cmd =
+            (entry.augment_command)(Command::new(entry.name).no_binary_name(true));
+        cmd.try_get_matches_from(&chunk[1..])
+            .map_err(stage_clap_err)?;
+    }
+    Cli::command().print_long_help().ok();
+    println!();
+    Ok(())
 }
 
 fn stage_clap_err(e: clap::Error) -> CrapifyError {
@@ -123,12 +163,12 @@ mod tests {
         let (chunks, _, _) = split_pipeline(v(&[
             "deep-fry",
             "--quality",
-            "0.5",
+            "50",
             "in.png",
             "out.png",
         ]))
         .unwrap();
-        assert_eq!(chunks, vec![v(&["deep-fry", "--quality", "0.5"])]);
+        assert_eq!(chunks, vec![v(&["deep-fry", "--quality", "50"])]);
     }
 
     #[test]
