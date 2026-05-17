@@ -2,7 +2,7 @@ use std::io::Cursor;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use clap::{Args, FromArgMatches};
-use image::{codecs::jpeg::JpegEncoder, DynamicImage, ImageReader, RgbImage};
+use image::{DynamicImage, ImageReader, RgbImage, codecs::jpeg::JpegEncoder};
 
 use crate::crapifier::{Crapifier, CrapifierEntry};
 use crate::error::CrapifyError;
@@ -33,6 +33,7 @@ struct FryLevel {
 // are new in crapify — they ramp with doneness so the preset is the full
 // recipe, not just five of seven knobs. Deep-fried's (2.0, 12.0) preserves
 // the previously-standalone defaults.
+#[rustfmt::skip]
 const FRY_LEVELS: &[FryLevel] = &[
     FryLevel { name: "Raw",                   slug: "raw",                   description: "Barely touched.",                        quality: 95, passes: 1, saturation: 1.00, contrast: 1.00, brightness: 1.00, sharpen_radius: 0.0, noise: 0.0  },
     FryLevel { name: "Pan seared",            slug: "pan-seared",            description: "Light crunch.",                          quality: 78, passes: 1, saturation: 1.10, contrast: 1.05, brightness: 0.97, sharpen_radius: 1.0, noise: 4.0  },
@@ -153,7 +154,9 @@ fn reencode_jpeg(rgb: &RgbImage, quality: u8) -> Result<RgbImage, CrapifyError> 
     let mut buf: Vec<u8> = Vec::new();
     {
         let mut encoder = JpegEncoder::new_with_quality(&mut buf, quality);
-        encoder.encode_image(rgb).map_err(CrapifyError::EncoderError)?;
+        encoder
+            .encode_image(rgb)
+            .map_err(CrapifyError::EncoderError)?;
     }
     let decoded = ImageReader::new(Cursor::new(buf))
         .with_guessed_format()?
@@ -309,7 +312,11 @@ fn build_help_footer() -> String {
          look.\n\nPRESETS (via --preset <slug>):\n",
     );
     let slug_col = FRY_LEVELS.iter().map(|l| l.slug.len()).max().unwrap_or(0);
-    let name_col = FRY_LEVELS.iter().map(|l| l.name.len() + 2).max().unwrap_or(0);
+    let name_col = FRY_LEVELS
+        .iter()
+        .map(|l| l.name.len() + 2)
+        .max()
+        .unwrap_or(0);
     for lvl in FRY_LEVELS {
         let passes_word = if lvl.passes == 1 { "pass" } else { "passes" };
         let quoted = format!("\"{}\"", lvl.name);
@@ -370,7 +377,11 @@ mod tests {
         for lvl in FRY_LEVELS {
             assert!(s.contains(lvl.name), "missing display name: {:?}", lvl.name);
             assert!(s.contains(lvl.slug), "missing slug: {:?}", lvl.slug);
-            assert!(s.contains(lvl.description), "missing desc: {:?}", lvl.description);
+            assert!(
+                s.contains(lvl.description),
+                "missing desc: {:?}",
+                lvl.description
+            );
         }
     }
 
@@ -435,9 +446,9 @@ mod tests {
                 for b in (0..=255).step_by(43) {
                     let (h, s, v) = rgb_to_hsv(r as u8, g as u8, b as u8);
                     let (nr, ng, nb) = hsv_to_rgb(h, s, v);
-                    assert!((nr as i32 - r as i32).abs() <= 1, "R: {} -> {}", r, nr);
-                    assert!((ng as i32 - g as i32).abs() <= 1, "G: {} -> {}", g, ng);
-                    assert!((nb as i32 - b as i32).abs() <= 1, "B: {} -> {}", b, nb);
+                    assert!((nr as i32 - r).abs() <= 1, "R: {} -> {}", r, nr);
+                    assert!((ng as i32 - g).abs() <= 1, "G: {} -> {}", g, ng);
+                    assert!((nb as i32 - b).abs() <= 1, "B: {} -> {}", b, nb);
                 }
             }
         }

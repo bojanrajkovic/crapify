@@ -26,16 +26,12 @@ pub fn encode_output(
         .map_err(CrapifyError::EncoderError)
 }
 
-pub fn output_format(
-    path: &Path,
-    fmt_override: Option<&str>,
-) -> Result<ImageFormat, CrapifyError> {
+pub fn output_format(path: &Path, fmt_override: Option<&str>) -> Result<ImageFormat, CrapifyError> {
     let ext = match fmt_override {
         Some(s) => s,
         None => path.extension().and_then(|e| e.to_str()).unwrap_or(""),
     };
-    ImageFormat::from_extension(ext)
-        .ok_or_else(|| CrapifyError::UnsupportedFormat(ext.to_string()))
+    ImageFormat::from_extension(ext).ok_or_else(|| CrapifyError::UnsupportedFormat(ext.to_string()))
 }
 
 #[cfg(test)]

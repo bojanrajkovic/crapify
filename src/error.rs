@@ -18,7 +18,11 @@ impl fmt::Display for CrapifyError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::MissingInput(p) => {
-                write!(f, "crapify: {}: not where you said it would be.", p.display())
+                write!(
+                    f,
+                    "crapify: {}: not where you said it would be.",
+                    p.display()
+                )
             }
             Self::InputIsDirectory(p) => {
                 write!(
@@ -37,13 +41,22 @@ impl fmt::Display for CrapifyError {
                 write!(f, "crapify: '{s}': not a crapifier i know about.")
             }
             Self::UnsupportedFormat(s) => {
-                write!(f, "crapify: don't know how to encode '{s}'. try .png or .jpg.")
+                write!(
+                    f,
+                    "crapify: don't know how to encode '{s}'. try .png or .jpg."
+                )
             }
             Self::DecoderError(e) => {
-                write!(f, "crapify: that file claims to be an image but won't decode: {e}")
+                write!(
+                    f,
+                    "crapify: that file claims to be an image but won't decode: {e}"
+                )
             }
             Self::EncoderError(e) => {
-                write!(f, "crapify: ruined the pixels, then ruined the encoder: {e}")
+                write!(
+                    f,
+                    "crapify: ruined the pixels, then ruined the encoder: {e}"
+                )
             }
             Self::Io(e) => write!(f, "crapify: {e}"),
             Self::Clap(e) => write!(f, "{e}"),

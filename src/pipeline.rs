@@ -3,7 +3,7 @@ use std::path::PathBuf;
 
 use clap::{Command, CommandFactory, Parser};
 
-use crate::crapifier::{registry, CrapifierEntry};
+use crate::crapifier::{CrapifierEntry, registry};
 use crate::error::CrapifyError;
 use crate::io;
 
@@ -37,10 +37,7 @@ pub fn split_pipeline(
     let output = PathBuf::from(rest.pop().unwrap());
     let input = PathBuf::from(rest.pop().unwrap());
 
-    let chunks: Vec<Vec<String>> = rest
-        .split(|s| s == "+")
-        .map(<[String]>::to_vec)
-        .collect();
+    let chunks: Vec<Vec<String>> = rest.split(|s| s == "+").map(<[String]>::to_vec).collect();
 
     for (idx, chunk) in chunks.iter().enumerate() {
         if chunk.is_empty() {
@@ -69,9 +66,7 @@ pub fn run(cli: Cli) -> Result<(), CrapifyError> {
         let entry = *registry
             .get(chunk[0].as_str())
             .ok_or_else(|| CrapifyError::UnknownStage(chunk[0].clone()))?;
-        let cmd = (entry.augment_command)(
-            Command::new(entry.name).no_binary_name(true),
-        );
+        let cmd = (entry.augment_command)(Command::new(entry.name).no_binary_name(true));
         let matches = cmd
             .try_get_matches_from(&chunk[1..])
             .map_err(stage_clap_err)?;
@@ -105,8 +100,7 @@ fn dispatch_help(
         if !chunk[1..].iter().any(|s| s == "--help" || s == "-h") {
             continue;
         }
-        let cmd =
-            (entry.augment_command)(Command::new(entry.name).no_binary_name(true));
+        let cmd = (entry.augment_command)(Command::new(entry.name).no_binary_name(true));
         cmd.try_get_matches_from(&chunk[1..])
             .map_err(stage_clap_err)?;
     }
@@ -135,9 +129,7 @@ fn print_top_level_help(registry: &HashMap<&'static str, &'static CrapifierEntry
     println!();
 }
 
-fn render_stages_section(
-    registry: &HashMap<&'static str, &'static CrapifierEntry>,
-) -> String {
+fn render_stages_section(registry: &HashMap<&'static str, &'static CrapifierEntry>) -> String {
     let mut rows: Vec<(String, String)> = registry
         .values()
         .map(|entry| {
@@ -145,10 +137,7 @@ fn render_stages_section(
             // throwaway Command and reading it back — the about lives on the
             // Command, not on the CrapifierEntry directly.
             let cmd = (entry.augment_command)(Command::new(entry.name).no_binary_name(true));
-            let about = cmd
-                .get_about()
-                .map(|s| s.to_string())
-                .unwrap_or_default();
+            let about = cmd.get_about().map(|s| s.to_string()).unwrap_or_default();
             (entry.name.to_string(), about)
         })
         .collect();
@@ -202,46 +191,34 @@ mod tests {
 
     #[test]
     fn single_stage_with_args() {
-        let (chunks, _, _) = split_pipeline(v(&[
-            "deep-fry",
-            "--quality",
-            "50",
-            "in.png",
-            "out.png",
-        ]))
-        .unwrap();
+        let (chunks, _, _) =
+            split_pipeline(v(&["deep-fry", "--quality", "50", "in.png", "out.png"])).unwrap();
         assert_eq!(chunks, vec![v(&["deep-fry", "--quality", "50"])]);
     }
 
     #[test]
     fn multi_stage() {
-        let (chunks, _, _) = split_pipeline(v(&[
-            "deep-fry", "+", "xerox", "in.png", "out.png",
-        ]))
-        .unwrap();
+        let (chunks, _, _) =
+            split_pipeline(v(&["deep-fry", "+", "xerox", "in.png", "out.png"])).unwrap();
         assert_eq!(chunks, vec![v(&["deep-fry"]), v(&["xerox"])]);
     }
 
     #[test]
     fn leading_plus_empty_first_stage() {
-        let err =
-            split_pipeline(v(&["+", "deep-fry", "in.png", "out.png"])).unwrap_err();
+        let err = split_pipeline(v(&["+", "deep-fry", "in.png", "out.png"])).unwrap_err();
         assert!(matches!(err, CrapifyError::EmptyStage(0)));
     }
 
     #[test]
     fn consecutive_plus_empty_middle_stage() {
-        let err = split_pipeline(v(&[
-            "deep-fry", "+", "+", "xerox", "in.png", "out.png",
-        ]))
-        .unwrap_err();
+        let err =
+            split_pipeline(v(&["deep-fry", "+", "+", "xerox", "in.png", "out.png"])).unwrap_err();
         assert!(matches!(err, CrapifyError::EmptyStage(1)));
     }
 
     #[test]
     fn trailing_plus_before_io_empty_last_stage() {
-        let err =
-            split_pipeline(v(&["deep-fry", "+", "in.png", "out.png"])).unwrap_err();
+        let err = split_pipeline(v(&["deep-fry", "+", "in.png", "out.png"])).unwrap_err();
         assert!(matches!(err, CrapifyError::EmptyStage(1)));
     }
 }
