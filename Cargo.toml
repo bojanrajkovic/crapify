@@ -19,3 +19,8 @@ inventory = "0.3.24"
 [dev-dependencies]
 image = "0.25.10"
 tempfile = "3.27.0"
+
+# The profile that 'dist' will build with
+[profile.dist]
+inherits = "release"
+lto = "thin"

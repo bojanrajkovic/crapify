@@ -1,3 +1,4 @@
 [tools]
 rust = "1.95.0"
 "aqua:rust-lang/rust-analyzer" = "latest"
+"aqua:axodotdev/cargo-dist" = "latest"
