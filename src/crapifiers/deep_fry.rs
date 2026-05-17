@@ -139,11 +139,11 @@ pub struct DeepFryArgs {
     #[arg(
         long,
         help = "How much grainy speckle to add (0 = none, ~12 = subtle, ~30 = heavy)",
-        long_help = "How much grainy speckle to sprinkle on top of the picture. 12 is the \
-                     'deep-fried' default (subtle grain); 30 is 'forwarded-by-your-dad' (heavy); \
-                     beyond ~50 the grain starts to dominate the picture. 0 turns noise off (used \
-                     by 'raw'). The grain pattern is random per run — there's no --seed flag yet, \
-                     so you can't reproduce the exact same speckle twice."
+        long_help = "How much grainy speckle to sprinkle on top of the picture, in raw 0..=255 \
+                     pixel units (not a 0..=1 fraction). 12 is the 'deep-fried' default (subtle \
+                     grain); 30 is 'forwarded-by-your-dad' (heavy); beyond ~50 the grain starts \
+                     to dominate the picture. 0 turns noise off (used by 'raw'). The grain \
+                     pattern is random per run — outputs aren't bit-reproducible."
     )]
     noise: Option<f32>,
 }

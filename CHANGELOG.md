@@ -2,6 +2,12 @@
 
 All notable changes to `crapify` are recorded here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v0.3.0
+
+### Changed
+
+- `deep-fry --noise` help text now states the unit (raw `0..=255` pixel stddev, not a `0..=1` fraction) and drops a stale reference to a `--seed` flag that doesn't actually exist.
+
 ## v0.2.0
 
 _Released 2026-05-17._
