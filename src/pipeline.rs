@@ -12,10 +12,6 @@ use crate::io;
     name = "crapify",
     version,
     about = "Deep-fry your images, and other crimes against pixels.",
-    long_about = "Pipeline grammar:\n  \
-                  crapify [globals] <stage> [args] + <stage> [args] ... <input> <output>\n\n\
-                  Global flags must appear before the first stage name.\n\n\
-                  Per-stage help: `crapify <stage> --help` (e.g. `crapify deep-fry --help`).",
     // Clap's eager --help / -h would otherwise be processed before
     // `trailing_var_arg` can absorb it, masking per-stage help like
     // `crapify deep-fry --help`. We dispatch help manually in `dispatch_help`.
@@ -27,7 +23,7 @@ pub struct Cli {
     #[arg(long, global = true, value_name = "FMT")]
     pub format: Option<String>,
 
-    /// Pipeline body: `<stage> [args] + <stage> [args] ... <input> <output>`.
+    /// Pipeline body. See the bottom of `--help` for grammar and registered stages.
     #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
     pub rest: Vec<String>,
 }
@@ -94,7 +90,7 @@ pub fn run(cli: Cli) -> Result<(), CrapifyError> {
 // through its clap Command — clap returns DisplayHelp, stage_clap_err calls
 // e.exit() to print and exit 0. If no recognized stage owns the help token
 // (e.g. bare `crapify --help`, `crapify --format png --help`), fall back to
-// top-level help.
+// top-level help, enriched with the live list of registered stages.
 fn dispatch_help(
     rest: &[String],
     registry: &HashMap<&'static str, &'static CrapifierEntry>,
@@ -114,9 +110,55 @@ fn dispatch_help(
         cmd.try_get_matches_from(&chunk[1..])
             .map_err(stage_clap_err)?;
     }
-    Cli::command().print_long_help().ok();
-    println!();
+    print_top_level_help(registry);
     Ok(())
+}
+
+// Print the Cli's help with a footer that documents the pipeline grammar
+// and lists every registered crapifier. The footer goes through
+// `after_long_help` (rather than `long_about`) so the conventional render
+// order is preserved: about → Usage → Arguments → Options → footer.
+fn print_top_level_help(registry: &HashMap<&'static str, &'static CrapifierEntry>) {
+    let stages_section = render_stages_section(registry);
+    let grammar = "Pipeline grammar:\n  \
+                   crapify [globals] <stage> [args] + <stage> [args] ... <input> <output>\n\n\
+                   Use `crapify <stage> --help` for stage-specific options.";
+    let footer = if stages_section.is_empty() {
+        grammar.to_string()
+    } else {
+        format!("{grammar}\n\nSTAGES:\n{}", stages_section.trim_end())
+    };
+    Cli::command()
+        .after_long_help(footer)
+        .print_long_help()
+        .ok();
+    println!();
+}
+
+fn render_stages_section(
+    registry: &HashMap<&'static str, &'static CrapifierEntry>,
+) -> String {
+    let mut rows: Vec<(String, String)> = registry
+        .values()
+        .map(|entry| {
+            // Recover each stage's `about` by running its augment_command on a
+            // throwaway Command and reading it back — the about lives on the
+            // Command, not on the CrapifierEntry directly.
+            let cmd = (entry.augment_command)(Command::new(entry.name).no_binary_name(true));
+            let about = cmd
+                .get_about()
+                .map(|s| s.to_string())
+                .unwrap_or_default();
+            (entry.name.to_string(), about)
+        })
+        .collect();
+    rows.sort_by(|a, b| a.0.cmp(&b.0));
+    let name_col = rows.iter().map(|(n, _)| n.len()).max().unwrap_or(0);
+    let mut s = String::new();
+    for (name, about) in rows {
+        s.push_str(&format!("  {name:<name_col$}  {about}\n"));
+    }
+    s
 }
 
 fn stage_clap_err(e: clap::Error) -> CrapifyError {
