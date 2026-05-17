@@ -3,4 +3,6 @@
 // into the final binary, which `registry()` then iterates over.
 pub mod deep_fry;
 pub mod palettecrush;
+pub mod prng;
+pub mod webcam_1999;
 pub mod xerox;

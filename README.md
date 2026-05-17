@@ -19,7 +19,9 @@ The second crapifier is `palettecrush`: snap every pixel to a tiny fixed palette
 
 The third crapifier is `xerox`: run the image through a photocopier a few times — per-pass blur, compounding contrast, toner-speckle noise, optional whole-image skew, optional paper-feed jitter, and an optional 1-bit threshold for the fax-machine look. Three named presets — `decent-copy` (1 pass, light), `staff-meeting-handout` (3 passes, jittery, the default), `from-a-fax-from-1994` (8 passes, binarized, tilted).
 
-Other crapifiers are sketched (format-rotting through pointless conversions, aspect-ratio mangling), but `deep-fry`, `palettecrush`, and now `xerox` ship today.
+The fourth crapifier is `webcam-1999`: nearest-neighbor downscale to a low internal resolution, oversharpen the small buffer, then nearest-neighbor upscale back so the sharpen halos blow up into block-scale stripes around every chunky pixel boundary. Plus a CCD-style saturation/tint pair and the occasional dropped scanline for that comb-tooth horizontal tear. Three named presets — `quickcam-vc` (640×480, slight warm cast), `aim-buddy` (320×240, cool cyan cast, the default), `parents-bought-the-cheap-one` (160×120, washed colors, visible tears). Aspect-mangle to fixed 4:3 is intentional by default (same as a real fixed-sensor webcam); pass `--preserve-aspect` to keep your input's ratio.
+
+Other crapifiers are sketched (format-rotting through pointless conversions, aspect-ratio mangling), but `deep-fry`, `palettecrush`, `xerox`, and now `webcam-1999` ship today.
 
 ## Try it
 
@@ -51,8 +53,20 @@ crapify xerox in.png out.png
 # Fax from 1994 — 8 passes, 1-bit, skewed:
 crapify xerox --preset from-a-fax-from-1994 in.png out.png
 
+# The canonical 1999-webcam look (320×240 nearest upscale, cool CCD cast):
+crapify webcam-1999 in.png out.png
+
+# Top of the era's lineup — 640×480, mild oversharpen:
+crapify webcam-1999 --preset quickcam-vc in.png out.png
+
+# Keep the input's aspect ratio instead of squishing to 4:3:
+crapify webcam-1999 --preserve-aspect in.png out.png
+
 # Pipeline: deep-fry first, then palettecrush, then xerox:
 crapify deep-fry --preset chicken-fried + palettecrush --preset geocities + xerox --preset decent-copy in.png out.png
+
+# Full chain: webcam-1999, deep-fry, palettecrush — every aesthetic crime at once:
+crapify webcam-1999 + deep-fry --preset chicken-fried + palettecrush --preset geocities in.png out.png
 ```
 
 ## Doneness presets
@@ -75,6 +89,7 @@ crapify --help               # top-level: pipeline grammar + registered stages
 crapify deep-fry --help      # per-stage: every knob + the preset table
 crapify palettecrush --help  # palette catalog + dither options + preset bindings
 crapify xerox --help         # passes/blur/contrast/noise/skew/jitter/threshold + presets
+crapify webcam-1999 --help   # downsample/sharpen/saturation/tint/scanlines + presets
 ```
 
 ## Pipeline grammar

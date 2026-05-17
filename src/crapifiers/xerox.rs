@@ -4,6 +4,7 @@ use clap::{Args, FromArgMatches};
 use image::{DynamicImage, GrayImage, Luma};
 use imageproc::geometric_transformations::{Interpolation, rotate_about_center};
 
+use super::prng::Xorshift64;
 use crate::crapifier::{Crapifier, CrapifierEntry};
 use crate::error::CrapifyError;
 
@@ -178,48 +179,6 @@ pub struct XeroxArgs {
                      `each-pass` for photographic content, documents, or anything text-heavy."
     )]
     threshold_timing: Option<ThresholdTiming>,
-}
-
-// --- Xorshift64* PRNG -------------------------------------------------------
-//
-// Two random draws per pass don't justify pulling in `rand` as a direct dep
-// (it's transitively present via imageproc, but exposing it directly pins a
-// version that could conflict with future imageproc bumps). Matches deep-fry's
-// "fresh seed per invocation, no --seed flag" precedent.
-
-struct Xorshift64 {
-    state: u64,
-}
-
-impl Xorshift64 {
-    fn new(seed: u64) -> Self {
-        // state == 0 is a fixed point of xorshift; the max(1) guard means a
-        // zero seed gets bumped to 1 instead of producing an infinite zero
-        // stream. xorshift_zero_seed_is_handled is the regression test.
-        Self { state: seed.max(1) }
-    }
-
-    fn next_u64(&mut self) -> u64 {
-        // Canonical xorshift64* (Marsaglia, 2003) — shift sequence plus a
-        // final multiply by a Knuth-Lemire mixer to break the low-bit
-        // correlations that bare xorshift64 has.
-        let mut x = self.state;
-        x ^= x >> 12;
-        x ^= x << 25;
-        x ^= x >> 27;
-        self.state = x;
-        x.wrapping_mul(0x2545F4914F6CDD1D)
-    }
-
-    fn next_f32(&mut self) -> f32 {
-        // Top 24 bits → uniform [0, 1). 24 mantissa bits is the f32 precision
-        // ceiling; dividing by 2^24 keeps us strictly inside [0.0, 1.0).
-        ((self.next_u64() >> 40) as f32) / ((1u32 << 24) as f32)
-    }
-
-    fn next_signed_unit(&mut self) -> f32 {
-        self.next_f32() * 2.0 - 1.0
-    }
 }
 
 // --- Pixel ops --------------------------------------------------------------
@@ -578,16 +537,5 @@ mod tests {
                 .get_name(),
             "end-of-chain"
         );
-    }
-
-    #[test]
-    fn xorshift_zero_seed_is_handled() {
-        // Naive xorshift gets stuck at 0 forever. The state.max(1) in
-        // Xorshift64::new is the load-bearing guard against that.
-        let mut rng = Xorshift64::new(0);
-        let a = rng.next_u64();
-        let b = rng.next_u64();
-        assert_ne!(a, 0);
-        assert_ne!(a, b);
     }
 }

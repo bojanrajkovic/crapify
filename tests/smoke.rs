@@ -138,6 +138,56 @@ fn xerox_from_a_fax_from_1994_preset_round_trips() {
     run_xerox_smoke(&["--preset", "from-a-fax-from-1994"]);
 }
 
+fn run_webcam_smoke(extra_args: &[&str]) {
+    let dir = TempDir::new().expect("create tempdir");
+    let input = dir.path().join("in.png");
+    let output = dir.path().join("out.png");
+    make_fixture(&input);
+
+    let input_s = input.to_str().unwrap();
+    let output_s = output.to_str().unwrap();
+    let mut args = vec!["webcam-1999"];
+    args.extend_from_slice(extra_args);
+    args.push(input_s);
+    args.push(output_s);
+
+    let status = run_crapify(&args);
+
+    assert!(status.success(), "crapify exited non-zero: {status:?}");
+    assert!(output.exists(), "output file was not created");
+    assert_eq!(decode_dimensions(&output), (FIXTURE_W, FIXTURE_H));
+}
+
+#[test]
+fn webcam_1999_default_round_trips() {
+    run_webcam_smoke(&[]);
+}
+
+#[test]
+fn webcam_1999_quickcam_vc_preset_round_trips() {
+    run_webcam_smoke(&["--preset", "quickcam-vc"]);
+}
+
+#[test]
+fn webcam_1999_aim_buddy_preset_round_trips() {
+    run_webcam_smoke(&["--preset", "aim-buddy"]);
+}
+
+#[test]
+fn webcam_1999_parents_bought_the_cheap_one_preset_round_trips() {
+    run_webcam_smoke(&["--preset", "parents-bought-the-cheap-one"]);
+}
+
+#[test]
+fn webcam_1999_preserve_aspect_flag_round_trips() {
+    run_webcam_smoke(&["--preset", "aim-buddy", "--preserve-aspect"]);
+}
+
+#[test]
+fn webcam_1999_tint_override_round_trips() {
+    run_webcam_smoke(&["--preset", "aim-buddy", "--tint", "#ff8866"]);
+}
+
 #[test]
 fn format_override_writes_png_to_bin_extension() {
     let dir = TempDir::new().expect("create tempdir");
